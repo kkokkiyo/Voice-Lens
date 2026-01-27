@@ -14,8 +14,40 @@ from ai_service import ai_service, AIServiceError # ai_service 객체와 에러 
 from tts_service import text_to_speech
 from schemas import AnalyzeResponse
 
-# 앱 생성
-app = FastAPI(title="Voice-Lens API")
+# 1. API 태그 메타데이터 정의 (문서 그룹화)
+tags_metadata = [
+    {
+        "name": "Analysis",
+        "description": "이미지 분석 및 음성 변환 핵심 로직",
+    },
+    {
+        "name": "Health Check",
+        "description": "서버 상태 확인",
+    },
+]
+
+# 2. 앱 생성 시 메타데이터 주입
+app = FastAPI(
+    title="Voice-Lens API",
+    description="""
+    ## Voice-Lens: 시각장애인을 위한 AI 이미지 해설 서비스
+    
+    이 API는 시각장애인의 정보 접근성을 높이기 위해 개발되었습니다.
+    이미지를 업로드하면 **Google Gemini 2.5**가 상황을 분석하고, 
+    **TTS(Text-to-Speech)** 엔진이 음성으로 안내합니다.
+    
+    ### 주요 기능
+    * **이미지 분석:** 위험 요소 및 상황 묘사
+    * **음성 변환:** 텍스트 결과를 MP3 음성 파일로 변환
+    * **비동기 처리:** Non-blocking I/O를 통한 고성능 처리
+    """,
+    version="1.0.0",
+    openapi_tags=tags_metadata,
+    contact={
+        "name": "Voice-Lens Team",
+        "email": "team @voicelens.com",
+    },
+)
 
 # CORS 설정
 app.add_middleware(
@@ -36,9 +68,6 @@ for dir_path in [UPLOAD_DIR, AUDIO_DIR]:
 # 정적 파일 마운트
 app.mount("/audio", StaticFiles(directory=AUDIO_DIR), name="audio")
 
-# ---------------------------------------------------------
-# ★ [복구] 글로벌 에러 핸들러 (서버 안전장치)
-# ---------------------------------------------------------
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     print(f"서버 내부 오류: {exc}")
@@ -52,11 +81,17 @@ async def global_exception_handler(request: Request, exc: Exception):
         },
     )
 
-@app.get("/")
+@app.get("/", tags=["Health Check"])
 async def read_root():
     return {"message": "Voice-Lens API is running!"}
 
-@app.post("/analyze", response_model=AnalyzeResponse)
+@app.post(
+    "/analyze", 
+    response_model=AnalyzeResponse, 
+    tags=["Analysis"], # 그룹 지정
+    summary="이미지 분석 및 음성 생성", # 짧은 요약
+    description="이미지 파일을 받아 AI 분석 결과(텍스트)와 TTS 음성 파일 URL을 반환합니다." # 상세 설명
+)
 async def analyze_image(request: Request, file: UploadFile = File(...)):
     # 1. 파일 타입 검사
     if not file.content_type.startswith("image/"):
@@ -92,10 +127,9 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
             )
         
         except AIServiceError as e:
-            # AI 서비스에서 의도적으로 발생시킨 에러 처리
             print(f"AI 분석 실패: {e}")
             return AnalyzeResponse(
-                status="error", # 부분 실패
+                status="error",
                 description="AI 분석에 실패했습니다.",
                 audio_url=None,
                 message=str(e)
@@ -104,5 +138,4 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
     except HTTPException as http_e:
         raise http_e
     except Exception as e:
-        # 예상치 못한 에러는 글로벌 핸들러로 던짐
         raise e
