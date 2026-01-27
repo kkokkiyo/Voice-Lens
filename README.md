@@ -27,14 +27,14 @@
 ## 🏗️ 시스템 아키텍처
 ```mermaid
 graph LR
-    A[User (Streamlit)] -->|Upload Image| B(FastAPI Server)
-    B -->|Save File (Async)| C[Local Storage]
-    B -->|Request Analysis| D[Google Gemini API]
-    D -->|Return Description| B
-    B -->|Convert to Audio| E[TTS Engine]
-    E -->|Save MP3| C
-    B -->|Return JSON + Audio URL| A
-    A -->|Play Audio| User
+    A["User (Streamlit)"] -->|Upload Image| B["FastAPI Server"]
+    B -->|"Save File (Async)"| C["Local Storage"]
+    B -->|"Request Analysis"| D["Google Gemini API"]
+    D -->|"Return Description"| B
+    B -->|"Convert to Audio"| E["TTS Engine"]
+    E -->|"Save MP3"| C
+    B -->|"Return JSON + Audio URL"| A
+    A -->|"Play Audio"| User
 
 ```
 
