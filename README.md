@@ -91,9 +91,9 @@ streamlit run app.py
 
 ## 👨‍💻 팀원 (Contributors)
 
-* **Team Leader & Backend:** [이름] - 아키텍처 설계, API 개발
-* **AI Engineer:** [이름] - 프롬프트 엔지니어링, 모델 연동
-* **Frontend:** [이름] - UI/UX 구현
+* **Team Leader & Backend:** [이동찬] - 아키텍처 설계, API 개발
+* **AI Engineer:** [손우승] - 프롬프트 엔지니어링, 모델 연동
+* **Frontend:** [김동욱] - UI/UX 구현
 
 ---
 
