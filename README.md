@@ -1,31 +1,100 @@
-# Voice-Lens: AI 시각 보조 음성 서비스
+# 🎙️ Voice Lens (AI Visual Assistant)
 
-시각장애인을 위한 상황별 맞춤형 AI 해설 서비스입니다. 사용자가 이미지를 업로드하면, AI가 이미지의 상황과 내용을 분석하여 상세한 설명을 음성으로 들려주는 풀스택(Full-stack) 웹 애플리케이션입니다.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.31.0-FF4B4B?logo=streamlit&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-8E75B2?logo=google&logoColor=white)
+
+> **"소리로 세상을 보다"** > 시각장애인을 위한 실시간 AI 이미지 해설 및 음성 안내 서비스
+
+## 📖 프로젝트 개요
+**Voice Lens**는 시각장애인이 주변 환경을 파악하고 위험 요소를 피할 수 있도록 돕는 보조 공학 솔루션입니다. 사용자가 촬영한 이미지를 생성형 AI(Google Gemini)가 분석하고, 이를 음성(TTS)으로 즉시 변환하여 들려줍니다.
 
 ## 🚀 주요 기능
+* **📸 상황 인지 분석:** 단순 객체 인식을 넘어, "바닥에 전선이 널려 있어 위험합니다"와 같은 맥락 중심의 해설 제공
+* **🔊 실시간 음성 안내:** 분석된 텍스트를 즉시 MP3 스트리밍으로 제공 (TTS)
+* **⚡ 고성능 비동기 서버:** FastAPI의 `Async/Await` 및 `Non-blocking I/O`를 적용하여 다중 접속 환경에서도 지연 없는 처리
 
-- **🧠 AI 이미지 분석:** Google Gemini 모델을 활용하여 이미지에 대한 풍부하고 구체적인 설명을 한국어로 생성합니다.
-- **🔊 실시간 음성 출력:** 생성된 텍스트 설명을 자연스러운 목소리로 변환하여, 분석 직후 사용자에게 자동으로 음성을 재생해 줍니다.
-- **🌐 간결한 웹 인터페이스:** Streamlit으로 구축된 직관적인 UI를 통해 누구나 쉽게 이미지를 업로드하고 결과를 확인할 수 있습니다.
+## 🛠️ 기술 스택 (Tech Stack)
+| 분류 | 기술 | 비고 |
+| :--- | :--- | :--- |
+| **Backend** | Python, FastAPI | REST API 서버, 비동기 처리 |
+| **Frontend** | Streamlit | 사용자 인터페이스 (Web) |
+| **AI Model** | Google Gemini 2.5 Flash | Image-to-Text (Vision) |
+| **TTS** | gTTS (Google TTS) | Text-to-Speech |
+| **Infra** | Local Server | `aiofiles` 기반 비동기 파일 시스템 |
 
-## ⚙️ 시스템 아키텍처
+## 🏗️ 시스템 아키텍처
+```mermaid
+graph LR
+    A["User (Streamlit)"] -->|Upload Image| B["FastAPI Server"]
+    B -->|"Save File (Async)"| C["Local Storage"]
+    B -->|"Request Analysis"| D["Google Gemini API"]
+    D -->|"Return Description"| B
+    B -->|"Convert to Audio"| E["TTS Engine"]
+    E -->|"Save MP3"| C
+    B -->|"Return JSON + Audio URL"| A
+    A -->|"Play Audio"| User
 
-이 프로젝트는 다음과 같이 프론트엔드와 백엔드가 분리된 구조로 설계되었습니다.
+```
 
-1.  **Frontend (Streamlit):**
-    -   사용자가 이미지를 업로드하는 웹 인터페이스를 제공합니다.
-    -   백엔드 API에 분석을 요청하고, 반환된 설명 텍스트와 음성을 사용자에게 제공합니다.
+## 💾 설치 및 실행 방법
 
-2.  **Backend (FastAPI):**
-    -   프론트엔드로부터 이미지를 받아 처리하는 고성능 비동기 API 서버입니다.
-    -   AI 서비스와 TTS 서비스를 조율(Orchestration)하여 핵심 비즈니스 로직을 수행합니다.
-    -   **AI Service:** Google Gemini API와 통신하여 이미지 설명을 생성합니다.
-    -   **TTS Service:** gTTS 라이브러리를 사용하여 텍스트를 MP3 음성 파일로 변환합니다.
+### 1. 프로젝트 클론
 
-## 💡 동작 방식
+```bash
+git clone [https://github.com/your-repo/Voice-Lens.git](https://github.com/your-repo/Voice-Lens.git)
+cd Voice-Lens
 
-1.  사용자가 Streamlit 웹 앱에 접속하여 이미지를 업로드합니다.
-2.  프론트엔드는 이미지를 FastAPI 백엔드의 `/analyze` 엔드포인트로 전송합니다.
-3.  백엔드는 이미지를 받은 후, AI 서비스를 호출하여 설명을 생성합니다.
-4.  생성된 텍스트를 TTS 서비스를 통해 음성 파일로 변환하고, 생성된 파일의 URL을 프론트엔드에 반환합니다.
-5.  프론트엔드는 백엔드로부터 받은 설명 텍스트를 화면에 표시하고, 음성 파일 URL을 통해 오디오를 자동으로 재생합니다.
+```
+
+### 2. 가상환경 설정 및 패키지 설치
+
+```bash
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+
+```
+
+### 3. 환경 변수 설정 (.env)
+
+루트 디렉토리에 `.env` 파일을 생성하고 API 키를 입력하세요.
+
+```env
+GOOGLE_API_KEY=your_google_api_key_here
+
+```
+
+### 4. 서버 실행
+
+**터미널 1 (Backend):**
+
+```bash
+uvicorn main:app --reload
+
+```
+
+**터미널 2 (Frontend):**
+
+```bash
+streamlit run app.py
+
+```
+
+## 📂 API 명세 (Swagger UI)
+
+서버 실행 후 아래 주소에서 API 문서를 확인할 수 있습니다.
+
+* **URL:** `http://127.0.0.1:8000/docs`
+* **Test:** `/analyze` 엔드포인트에서 이미지 업로드 테스트 가능
+
+## 👨‍💻 팀원 (Contributors)
+
+* **Team Leader & Backend:** [이름] - 아키텍처 설계, API 개발
+* **AI Engineer:** [이름] - 프롬프트 엔지니어링, 모델 연동
+* **Frontend:** [이름] - UI/UX 구현
+
+---
+
+© 2026 Voice Lens Team. All Rights Reserved.
