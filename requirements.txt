@@ -1,12 +1,19 @@
-#python 3.12.3
+# --- 기존 공통 라이브러리 ---
 fastapi
 uvicorn
-google-genai
 streamlit
 python-dotenv
 requests
 watchdog
 python-multipart
-Pillow
-gTTS
-aiofiles
+pillow
+
+# --- 온디바이스 VLM 및 양자화 필수 라이브러리 ---
+# CUDA 13.1 환경을 고려한 최신 버전들입니다.
+torch>=2.1.0
+torchvision
+transformers>=4.45.0
+accelerate>=0.26.0
+bitsandbytes>=0.43.0
+qwen-vl-utils
+sentencepiece
