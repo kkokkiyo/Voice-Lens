@@ -211,5 +211,6 @@ __marimo__/
 .DS_Store
 Thumbs.db
 
-# ignore temp_images
+# ignore temp folder
 temp_images/
+temp_audio/
