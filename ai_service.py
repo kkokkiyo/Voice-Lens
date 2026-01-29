@@ -35,15 +35,16 @@ class AIService:
         )
         print("Model loaded successfully.")
 
-    async def analyze_image(self, image_data: bytes) -> str:
+    async def analyze_image(self, image_path: str) -> str:
         """
-        FastAPI 등에서 받은 이미지 바이트 데이터를 분석하여 텍스트로 반환
+        main.py에서 받은 이미지 파일 경로를 읽어 분석한 후 텍스트로 반환
         """
         try:
-            # 바이트 데이터를 PIL 이미지로 변환
-            image = Image.open(io.BytesIO(image_data)).convert("RGB")
+            # 1. 파일 경로로부터 이미지 로드 (PIL Image 사용)
+            # 이제 bytes-like object 에러가 발생하지 않습니다.
+            image = Image.open(image_path).convert("RGB")
 
-            # 3. 메시지 구성 (시각장애인 보조용 프롬프트)
+            # 2. 메시지 구성 (Qwen2-VL 전용 포맷)
             messages = [
                 {
                     "role": "user",
@@ -51,13 +52,14 @@ class AIService:
                         {"type": "image", "image": image},
                         {
                             "type": "text", 
-                            "text": "Analyze this image and describe the surroundings and any hazards for a visually impaired person. 답변은 한국어로 해줘."
+                            "text": "당신은 시각장애인을 돕는 친절한 안내 AI입니다. "
+                                    "사진 속의 주요 상황과 눈에 띄는 위험 요소가 있다면 자세히 설명해 주세요."
                         },
                     ],
                 }
             ]
 
-            # 4. 입력 데이터 전처리
+            # 3. 전처리 및 추론 (이전 코드와 동일)
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
@@ -71,20 +73,13 @@ class AIService:
                 return_tensors="pt",
             ).to(self.device)
 
-            # 5. 비동기 환경에서 추론 실행 (Blocking 방지를 위해 run_in_executor 사용 고려 가능)
             with torch.no_grad():
                 generated_ids = self.model.generate(
-                    **inputs,
-                    max_new_tokens=150,      # 너무 길어지면 반복될 확률이 높으므로 적당히 제한
-                    do_sample=True,          # 약간의 창의성을 허용
-                    temperature=0.7,         # 너무 높으면 헛소리, 너무 낮으면 반복
-                    top_p=0.9,               # 상위 확률 단어들만 선택
-                    repetition_penalty=1.2,  # 같은 단어 반복 시 감점 (반복 해결의 핵심!)
-                    pad_token_id=self.processor.tokenizer.pad_token_id,
-                    eos_token_id=self.processor.tokenizer.eos_token_id
+                    **inputs, 
+                    max_new_tokens=256,
+                    repetition_penalty=1.2 # 반복 방지 추가
                 )
             
-            # 결과 디코딩
             generated_ids_trimmed = [
                 out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
             ]
@@ -98,6 +93,15 @@ class AIService:
 
         except Exception as e:
             return f"이미지 분석 중 오류가 발생했습니다: {str(e)}"
+            
+    # main.py에서 사용하는 별칭
+    async def get_image_description(self, image_path: str) -> str:
+        return await self.analyze_image(image_path)
+        
+class AIServiceError(Exception):
+    """AI 서비스 처리 중 발생하는 커스텀 에러 클래스"""
+    pass
 
 # 싱글톤 패턴으로 서비스 인스턴스 생성
 ai_service = AIService()
+ai_service.get_image_description = ai_service.analyze_image

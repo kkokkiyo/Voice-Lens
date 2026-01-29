@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.concurrency import run_in_threadpool
 import aiofiles
 import os
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import uuid
 
 # 모듈 import
@@ -109,10 +110,11 @@ async def analyze_image(request: Request, file: UploadFile = File(...)):
 
         # 3. 비즈니스 로직 (Threadpool 격리)
         try:
-            # AI 분석
-            description = await run_in_threadpool(ai_service.get_image_description, file_path)
+            # [수정] ai_service.get_image_description은 비동기 함수이므로 await로 직접 호출합니다.
+            # run_in_threadpool을 사용하면 Coroutine 객체가 반환되어 TTS에서 오류가 발생합니다.
+            description = await ai_service.get_image_description(file_path)
             
-            # TTS 변환
+            # [유지] TTS 변환은 일반(동기) 함수이므로 run_in_threadpool을 그대로 사용합니다.
             audio_path = await run_in_threadpool(text_to_speech, description)
             
             # URL 생성
